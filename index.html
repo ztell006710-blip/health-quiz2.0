@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>整身健康评估 - 运动·营养·心理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .progress-bar { transition: width 0.3s ease; }
+        .option-btn { transition: all 0.2s ease; }
+        .option-btn:hover { transform: translateY(-2px); }
+        .option-btn.selected { border-color: #667eea; background: #f0f1ff; }
+        .result-card { background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 开始页 -->
+    <div id="startPage" class="min-h-screen flex flex-col">
+        <!-- 顶部Banner -->
+        <div class="gradient-bg text-white py-12 px-6 text-center">
+            <div class="text-5xl mb-4">🌿</div>
+            <h1 class="text-3xl font-bold mb-2">整身健康评估</h1>
+            <p class="text-lg opacity-90">运动 · 营养 · 心理 三维一体</p>
+        </div>
+
+        <!-- 内容区 -->
+        <div class="flex-1 px-6 py-8">
+            <div class="max-w-md mx-auto">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">从今天起，关心身心的每一个细节</h2>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    你是否经常感到肩颈酸痛？睡眠质量不佳？情绪起伏不定？
+                    这不是偶然，是身体在发出信号。
+                </p>
+                <p class="text-gray-600 mb-8 leading-relaxed">
+                    作为运动康复师、营养师、心理咨询师，我为你设计了这套
+                    <strong class="text-purple-600">30题整身健康评估</strong>，
+                    从运动、营养、心理三个维度，全面读懂你的身心状态。
+                </p>
+
+                <!-- 测评说明 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                    <h3 class="font-semibold text-gray-800 mb-4">测评说明</h3>
+                    <ul class="space-y-3 text-gray-600 text-sm">
+                        <li class="flex items-start">
+                            <span class="text-purple-500 mr-2">✓</span>
+                            <span>共30道题，覆盖运动、营养、心理三大维度</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-purple-500 mr-2">✓</span>
+                            <span>每题4个选项，选择最符合你的情况</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-purple-500 mr-2">✓</span>
+                            <span>完成后立即获取个性化健康方案</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-purple-500 mr-2">✓</span>
+                            <span>完全匿名，保护你的隐私</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 开始按钮 -->
+                <button onclick="startQuiz()" class="w-full gradient-bg text-white py-4 rounded-2xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all">
+                    开始测评 →
+                </button>
+
+                <p class="text-center text-gray-400 text-sm mt-6">约3-5分钟完成</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 测评页面 -->
+    <div id="quizPage" class="min-h-screen hidden">
+        <!-- 顶部进度 -->
+        <div class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="px-6 py-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm text-gray-500">第 <span id="currentNum" class="font-semibold text-purple-600">1</span> / 30 题</span>
+                    <span class="text-sm text-gray-500"><span id="currentScore">0</span> 分</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progressBar" class="gradient-bg h-2 rounded-full progress-bar" style="width: 3.33%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 题目区域 -->
+        <div class="px-6 py-8 max-w-md mx-auto fade-in">
+            <!-- 维度标签 -->
+            <div id="dimensionTag" class="inline-block px-3 py-1 rounded-full text-xs font-medium mb-4 bg-purple-100 text-purple-600">
+                运动健康
+            </div>
+
+            <!-- 题目 -->
+            <h2 id="questionText" class="text-xl font-semibold text-gray-800 mb-6 leading-relaxed"></h2>
+
+            <!-- 选项 -->
+            <div id="optionsContainer" class="space-y-3"></div>
+
+            <!-- 按钮区域 -->
+            <div class="flex gap-3 mt-8">
+                <button id="prevBtn" onclick="prevQuestion()" class="flex-1 py-4 rounded-2xl font-semibold text-lg transition-all bg-gray-200 text-gray-400" style="display: none;">
+                    ← 上一题
+                </button>
+                <button id="nextBtn" onclick="nextQuestion()" class="flex-1 py-4 rounded-2xl font-semibold text-lg transition-all bg-gray-200 text-gray-400" disabled>
+                    下一题
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div id="resultPage" class="min-h-screen hidden">
+        <div class="gradient-bg text-white py-12 px-6 text-center">
+            <div class="text-5xl mb-4">📊</div>
+            <h1 class="text-3xl font-bold mb-2">你的健康报告</h1>
+            <p class="opacity-90">整身健康评估</p>
+        </div>
+
+        <div class="px-6 py-8 max-w-md mx-auto -mt-8">
+            <!-- 分数卡片 -->
+            <div class="result-card rounded-2xl shadow-lg p-8 mb-6 text-center">
+                <p class="text-gray-500 mb-2">你的得分</p>
+                <div id="scoreDisplay" class="text-6xl font-bold text-purple-600 mb-4">0</div>
+                <div id="levelTag" class="inline-block px-4 py-2 rounded-full text-white font-semibold bg-purple-500"></div>
+            </div>
+
+            <!-- 等级说明 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 id="levelTitle" class="font-semibold text-xl text-gray-800 mb-3"></h3>
+                <p id="levelDesc" class="text-gray-600 leading-relaxed"></p>
+            </div>
+
+            <!-- 维度得分 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">各维度得分</h3>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">运动健康</span>
+                            <span id="sportScore" class="font-semibold text-purple-600">0分</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="sportBar" class="gradient-bg h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">营养健康</span>
+                            <span id="nutritionScore" class="font-semibold text-purple-600">0分</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="nutritionBar" class="gradient-bg h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="text-gray-600">心理健康</span>
+                            <span id="mentalScore" class="font-semibold text-purple-600">0分</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="mentalBar" class="gradient-bg h-2 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推荐方案 -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                <h3 class="font-semibold text-gray-800 mb-4">为你推荐</h3>
+                <div id="recommendTitle" class="text-lg font-semibold text-purple-600 mb-2"></div>
+                <p id="recommendDesc" class="text-gray-600 text-sm leading-relaxed mb-4"></p>
+                <div id="recommendTags" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- 加微信引导 -->
+            <div class="bg-gradient-to-br from-purple-500 to-purple-700 rounded-2xl shadow-xl p-8 text-center text-white">
+                <div class="text-4xl mb-4">👇</div>
+                <h3 class="text-xl font-bold mb-3">获取完整健康方案</h3>
+                <p class="text-purple-100 text-sm mb-6 leading-relaxed">
+                    扫描下方二维码，备注"健康评估"，<br>我将领你获取针对你个人情况的<br>完整运动+营养+心理方案
+                </p>
+                <div class="bg-white rounded-xl p-4 mb-4 inline-block">
+                    <!-- 二维码占位 -->
+                    <div class="w-40 h-40 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <span class="text-gray-400 text-sm">二维码</span>
+                    </div>
+                </div>
+                <p class="text-purple-100 text-xs">长按识别二维码 · 备注"健康评估"</p>
+            </div>
+
+            <!-- 重新测试 -->
+            <button onclick="restartQuiz()" class="w-full mt-6 py-3 text-purple-600 font-medium">
+                重新测评
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = [
+            // ========== 运动健康维度 (1-10) ==========
+            {
+                dimension: "运动健康",
+                question: "你每周进行中等强度运动的次数是？",
+                options: [
+                    { text: "几乎不运动", score: 0 },
+                    { text: "每周1-2次", score: 1 },
+                    { text: "每周3-4次", score: 2 },
+                    { text: "每周5次以上", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你每次运动的时间大约是？",
+                options: [
+                    { text: "少于15分钟", score: 0 },
+                    { text: "15-30分钟", score: 1 },
+                    { text: "30-60分钟", score: 2 },
+                    { text: "60分钟以上", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "过去一个月，你是否有持续超过30分钟的久坐经历？",
+                options: [
+                    { text: "每天都有", score: 0 },
+                    { text: "经常有（每周4天以上）", score: 1 },
+                    { text: "偶尔有（每周1-3天）", score: 2 },
+                    { text: "几乎没有", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你目前是否存在以下身体不适？（可多选主要症状）",
+                options: [
+                    { text: "经常肩颈酸痛、腰背不适", score: 0 },
+                    { text: "偶尔疲劳，体力下降", score: 1 },
+                    { text: "偶尔感觉身体僵硬", score: 2 },
+                    { text: "状态良好，无明显不适", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你的柔韧性如何？尝试弯腰触碰脚尖，你的感觉是？",
+                options: [
+                    { text: "手指碰不到脚尖，非常吃力", score: 0 },
+                    { text: "手指勉强碰到脚尖，很吃力", score: 1 },
+                    { text: "手掌可以碰到脚尖，有些费力", score: 2 },
+                    { text: "轻松触碰，较为灵活", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你目前的体能状态更接近？",
+                options: [
+                    { text: "爬几层楼就气喘吁吁", score: 0 },
+                    { text: "快走或跑步时明显吃力", score: 1 },
+                    { text: "能完成正常节奏的运动", score: 2 },
+                    { text: "运动后恢复快，状态好", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你平时的工作/生活姿势主要表现为？",
+                options: [
+                    { text: "长期低头看手机/伏案", score: 0 },
+                    { text: "经常保持同一姿势", score: 1 },
+                    { text: "偶尔变换姿势", score: 2 },
+                    { text: "注意定时活动和调整", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "过去一年，你因身体疼痛或不适看过几次医生/康复师？",
+                options: [
+                    { text: "3次以上", score: 0 },
+                    { text: "1-3次", score: 1 },
+                    { text: "有过1次", score: 2 },
+                    { text: "没有过", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你的睡眠质量与以下哪项最符合？",
+                options: [
+                    { text: "经常失眠或睡眠很浅", score: 0 },
+                    { text: "偶尔失眠，白天易疲劳", score: 1 },
+                    { text: "睡眠还行，但不够解乏", score: 2 },
+                    { text: "睡眠好，白天精力充沛", score: 3 }
+                ]
+            },
+            {
+                dimension: "运动健康",
+                question: "你目前的心肺功能状态更接近？",
+                options: [
+                    { text: "静息心率经常超过100", score: 0 },
+                    { text: "偶尔心悸或胸闷", score: 1 },
+                    { text: "运动时偶有不适", score: 2 },
+                    { text: "心肺功能正常，无不适", score: 3 }
+                ]
+            },
+
+            // ========== 营养健康维度 (11-20) ==========
+            {
+                dimension: "营养健康",
+                question: "你每天吃早餐的情况是？",
+                options: [
+                    { text: "几乎不吃", score: 0 },
+                    { text: "偶尔吃", score: 1 },
+                    { text: "经常吃但不规律", score: 2 },
+                    { text: "每天都规律吃", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每天摄入蔬菜水果的情况是？",
+                options: [
+                    { text: "几乎不吃", score: 0 },
+                    { text: "偶尔吃一点", score: 1 },
+                    { text: "每天有但量不够", score: 2 },
+                    { text: "每天蔬菜水果充足", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每天喝水的量大约是多少？",
+                options: [
+                    { text: "少于500ml", score: 0 },
+                    { text: "500-1000ml", score: 1 },
+                    { text: "1000-1500ml", score: 2 },
+                    { text: "1500ml以上", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每周吃外卖或外出就餐的次数是？",
+                options: [
+                    { text: "5次以上", score: 0 },
+                    { text: "3-4次", score: 1 },
+                    { text: "1-2次", score: 2 },
+                    { text: "几乎不吃自己做", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每天摄入蛋白质（肉蛋豆）的情況是？",
+                options: [
+                    { text: "很少吃", score: 0 },
+                    { text: "偶尔吃一点", score: 1 },
+                    { text: "每天有但量一般", score: 2 },
+                    { text: "每餐都有优质蛋白", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你摄入油炸、高糖、高盐食品的频率是？",
+                options: [
+                    { text: "每天都有", score: 0 },
+                    { text: "经常吃", score: 1 },
+                    { text: "偶尔吃", score: 2 },
+                    { text: "很少吃或不吃", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你的饮食规律程度更接近？",
+                options: [
+                    { text: "饥一顿饱一顿，很不规律", score: 0 },
+                    { text: "大部分时间不规律", score: 1 },
+                    { text: "基本规律，偶尔不规律", score: 2 },
+                    { text: "非常规律", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你目前的体重状态是？",
+                options: [
+                    { text: "严重超重或肥胖", score: 0 },
+                    { text: "超重或体重经常波动", score: 1 },
+                    { text: "正常但不太稳定", score: 2 },
+                    { text: "体重稳定，在正常范围", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每天摄入主食（米面等）的量是？",
+                options: [
+                    { text: "很少或几乎不吃", score: 0 },
+                    { text: "偏少", score: 1 },
+                    { text: "适量", score: 2 },
+                    { text: "正常搭配，品种丰富", score: 3 }
+                ]
+            },
+            {
+                dimension: "营养健康",
+                question: "你每天摄入乳制品或豆制品的情况是？",
+                options: [
+                    { text: "几乎不吃", score: 0 },
+                    { text: "偶尔吃一点", score: 1 },
+                    { text: "每天有但量一般", score: 2 },
+                    { text: "每天适量摄入", score: 3 }
+                ]
+            },
+
+            // ========== 心理健康维度 (21-30) ==========
+            {
+                dimension: "心理健康",
+                question: "过去一个月，你感到压力大或焦虑的频率是？",
+                options: [
+                    { text: "每天都有", score: 0 },
+                    { text: "经常有（每周4天以上）", score: 1 },
+                    { text: "偶尔有（每周1-3天）", score: 2 },
+                    { text: "几乎没有", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你容易因为小事而情绪波动吗？",
+                options: [
+                    { text: "经常失控，波动很大", score: 0 },
+                    { text: "经常波动但能控制", score: 1 },
+                    { text: "偶尔波动", score: 2 },
+                    { text: "很少波动，情绪稳定", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你对自己的评价更接近？",
+                options: [
+                    { text: "经常自我否定，不自信", score: 0 },
+                    { text: "有时不自信", score: 1 },
+                    { text: "大部分时间自信", score: 2 },
+                    { text: "非常自信，接受自己", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你与家人/朋友的关系是？",
+                options: [
+                    { text: "很少联系，感到孤独", score: 0 },
+                    { text: "有联系但关系紧张", score: 1 },
+                    { text: "关系还行但不深入", score: 2 },
+                    { text: "关系融洽，有支持系统", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "当遇到困难或挫折时，你的应对方式是？",
+                options: [
+                    { text: "逃避或崩溃", score: 0 },
+                    { text: "会消极一段时间", score: 1 },
+                    { text: "能面对但需要时间", score: 2 },
+                    { text: "积极面对，寻求解决", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你每天会花时间做让自己放松的事吗？",
+                options: [
+                    { text: "几乎不会", score: 0 },
+                    { text: "偶尔想起来才做", score: 1 },
+                    { text: "有时会刻意安排", score: 2 },
+                    { text: "每天都有关注和练习", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你对目前的生活满意度是？",
+                options: [
+                    { text: "很不满意，感到痛苦", score: 0 },
+                    { text: "不太满意，有些迷茫", score: 1 },
+                    { text: "还行，但不够满意", score: 2 },
+                    { text: "满意，感到幸福", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你经常感到疲劳但找不到原因吗？",
+                options: [
+                    { text: "经常这样", score: 0 },
+                    { text: "有时这样", score: 1 },
+                    { text: "偶尔这样", score: 2 },
+                    { text: "很少这样", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你对自己的情绪有觉知并能管理吗？",
+                options: [
+                    { text: "完全不知道自己在情绪里", score: 0 },
+                    { text: "事后才意识到", score: 1 },
+                    { text: "能意识到但管理困难", score: 2 },
+                    { text: "能觉知并有效调节", score: 3 }
+                ]
+            },
+            {
+                dimension: "心理健康",
+                question: "你是否有某些无法控制的习惯性行为？（如过度手机、情绪性进食等）",
+                options: [
+                    { text: "有且很严重", score: 0 },
+                    { text: "有，较明显", score: 1 },
+                    { text: "有一点", score: 2 },
+                    { text: "没有，或很轻微", score: 3 }
+                ]
+            }
+        ];
+
+        // 状态变量
+        let currentQuestion = 0;
+        let totalScore = 0;
+        let dimensionScores = {
+            "运动健康": 0,
+            "营养健康": 0,
+            "心理健康": 0
+        };
+        let selectedScore = null;
+        let answers = []; // 记录每个问题的选择
+
+        // 开始测评
+        function startQuiz() {
+            document.getElementById('startPage').classList.add('hidden');
+            document.getElementById('quizPage').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // 渲染题目
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('currentNum').textContent = currentQuestion + 1;
+            document.getElementById('currentScore').textContent = totalScore;
+            document.getElementById('progressBar').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+
+            document.getElementById('dimensionTag').textContent = q.dimension;
+            document.getElementById('questionText').textContent = q.question;
+
+            // 设置维度标签颜色
+            const tagColors = {
+                "运动健康": "bg-blue-100 text-blue-600",
+                "营养健康": "bg-green-100 text-green-600",
+                "心理健康": "bg-purple-100 text-purple-600"
+            };
+            document.getElementById('dimensionTag').className = `inline-block px-3 py-1 rounded-full text-xs font-medium mb-4 ${tagColors[q.dimension] || 'bg-purple-100 text-purple-600'}`;
+
+            // 渲染选项
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            selectedScore = null;
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white hover:border-purple-300';
+                btn.innerHTML = `
+                    <span class="inline-block w-8 h-8 rounded-full bg-gray-100 text-center leading-8 mr-3 text-gray-600 font-medium">${String.fromCharCode(65 + index)}</span>
+                    <span class="text-gray-700">${opt.text}</span>
+                `;
+                btn.onclick = () => selectOption(btn, opt.score, q.dimension, index);
+                optionsContainer.appendChild(btn);
+            });
+
+            // 如果之前做过这道题，恢复选择状态
+            if (answers[currentQuestion] !== undefined) {
+                const btns = optionsContainer.querySelectorAll('.option-btn');
+                btns[answers[currentQuestion]].click();
+            }
+
+            updateButtons();
+        }
+
+        // 更新按钮状态
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            // 上一题按钮
+            if (currentQuestion > 0) {
+                prevBtn.style.display = 'block';
+            } else {
+                prevBtn.style.display = 'none';
+            }
+
+            // 下一题/提交按钮
+            if (selectedScore !== null) {
+                nextBtn.disabled = false;
+                nextBtn.className = 'w-full mt-8 py-4 rounded-2xl font-semibold text-lg transition-all gradient-bg text-white hover:shadow-lg';
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.className = 'w-full mt-8 py-4 rounded-2xl font-semibold text-lg transition-all bg-gray-200 text-gray-400';
+            }
+        }
+
+        // 选择选项
+        function selectOption(btn, score, dimension, optionIndex) {
+            // 清除其他选中状态
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('selected');
+            });
+            btn.classList.add('selected');
+
+            selectedScore = score;
+            answers[currentQuestion] = optionIndex;
+            updateButtons();
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestion === 0) return;
+
+            // 如果当前题已选择，先减去当前分数
+            if (selectedScore !== null) {
+                totalScore -= selectedScore;
+                dimensionScores[questions[currentQuestion].dimension] -= selectedScore;
+            }
+
+            currentQuestion--;
+            selectedScore = answers[currentQuestion] !== undefined ? questions[currentQuestion].options[answers[currentQuestion]].score : null;
+            renderQuestion();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (selectedScore === null) return;
+
+            // 累加分数
+            totalScore += selectedScore;
+            dimensionScores[questions[currentQuestion].dimension] += selectedScore;
+
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+                document.getElementById('quizPage').classList.add('fade-in');
+            } else {
+                showResult();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            document.getElementById('quizPage').classList.add('hidden');
+            document.getElementById('resultPage').classList.remove('hidden');
+
+            document.getElementById('scoreDisplay').textContent = totalScore;
+
+            // 确定等级
+            let level, levelTitle, levelDesc, recommend;
+            if (totalScore >= 25) {
+                level = "优秀";
+                levelTitle = "你的身心状态很健康！";
+                levelDesc = "你在运动、营养、心理三个维度都表现良好继续保持目前的良好生活习惯，你的身心状态已经超越了大多数人。但健康是持续的过程，建议定期评估，保持当下的好状态。";
+                recommend = {
+                    title: "「健康保持」方案",
+                    desc: "以维持为主，针对你的弱项进行微调优化，打造更稳固的健康基础",
+                    tags: ["维持", "优化", "定期评估"]
+                };
+            } else if (totalScore >= 20) {
+                level = "良好";
+                levelTitle = "还不错哦！";
+                levelDesc = "你的整体状态良好，但在某些维度还有提升空间。建议针对性地加强薄弱环节，通过科学的运动、营养和心理调节，你可以达到更佳的身心状态。";
+                recommend = {
+                    title: "「强化提升」方案",
+                    desc: "针对弱项进行专项强化，建立更平衡的健康生活方式",
+                    tags: ["强化", "专项提升", "习惯优化"]
+                };
+            } else if (totalScore >= 15) {
+                level = "及格";
+                levelTitle = "同志，该努力了！";
+                levelDesc = "你的身心状态需要更多关注。多个维度存在提升空间，建议从最薄弱环节开始，逐步建立健康的运动、饮食和心理调节习惯。记住，改变从意识开始，你现在迈出的每一步都是进步。";
+                recommend = {
+                    title: "「系统修复」方案",
+                    desc: "运动康复+营养调节+心理疏导三维同步启动，系统性改善身心健康",
+                    tags: ["系统修复", "三维启动", "习惯重建"]
+                };
+            } else {
+                level = "加油";
+                levelTitle = "是时候给身心放个假了！";
+                levelDesc = "你的身心正在发出求救信号，别忽视它。当前的状态需要立即关注和调整。这不是一朝一夕能改变的，但也不是无法改变的。从今天开始，一步一步来，你值得拥有更好的身心状态。";
+                recommend = {
+                    title: "「深度修复」方案",
+                    desc: "专属定制，包含一对一咨询、密集调理计划、持续跟踪指导",
+                    tags: ["深度修复", "一对一", "持续跟踪"]
+                };
+            }
+
+            document.getElementById('levelTag').textContent = level;
+            document.getElementById('levelTitle').textContent = levelTitle;
+            document.getElementById('levelDesc').textContent = levelDesc;
+
+            // 各维度得分
+            const maxPerDimension = 30;
+            document.getElementById('sportScore').textContent = dimensionScores["运动健康"] + "分";
+            document.getElementById('sportBar').style.width = (dimensionScores["运动健康"] / maxPerDimension * 100) + '%';
+
+            document.getElementById('nutritionScore').textContent = dimensionScores["营养健康"] + "分";
+            document.getElementById('nutritionBar').style.width = (dimensionScores["营养健康"] / maxPerDimension * 100) + '%';
+
+            document.getElementById('mentalScore').textContent = dimensionScores["心理健康"] + "分";
+            document.getElementById('mentalBar').style.width = (dimensionScores["心理健康"] / maxPerDimension * 100) + '%';
+
+            // 推荐方案
+            document.getElementById('recommendTitle').textContent = recommend.title;
+            document.getElementById('recommendDesc').textContent = recommend.desc;
+
+            const tagsContainer = document.getElementById('recommendTags');
+            tagsContainer.innerHTML = '';
+            recommend.tags.forEach(tag => {
+                const tagEl = document.createElement('span');
+                tagEl.className = 'px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-xs';
+                tagEl.textContent = tag;
+                tagsContainer.appendChild(tagEl);
+            });
+        }
+
+        // 重新测评
+        function restartQuiz() {
+            currentQuestion = 0;
+            totalScore = 0;
+            dimensionScores = { "运动健康": 0, "营养健康": 0, "心理健康": 0 };
+            selectedScore = null;
+            answers = [];
+
+            document.getElementById('resultPage').classList.add('hidden');
+            document.getElementById('startPage').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
